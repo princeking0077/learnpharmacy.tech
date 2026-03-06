@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  learnpharmacy:
+    build:
+      context: ./learnpharmacy-tools
+      dockerfile: Dockerfile
+    container_name: learnpharmacy
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.learnpharmacy.rule=Host(`learnpharmacy.tech`) || Host(`www.learnpharmacy.tech`)"
+      - "traefik.http.routers.learnpharmacy.entrypoints=websecure"
+      - "traefik.http.routers.learnpharmacy.tls.certresolver=letsencrypt"
+      - "traefik.http.services.learnpharmacy.loadbalancer.server.port=3000"
+      # Redirect www to non-www
+      - "traefik.http.middlewares.www-redirect.redirectregex.regex=^https://www\\.learnpharmacy\\.tech/(.*)"
+      - "traefik.http.middlewares.www-redirect.redirectregex.replacement=https://learnpharmacy.tech/$${1}"
+      - "traefik.http.middlewares.www-redirect.redirectregex.permanent=true"
+      - "traefik.http.routers.learnpharmacy.middlewares=www-redirect"
+    networks:
+      - traefik
+
+networks:
+  traefik:
+    external: true
